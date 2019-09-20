@@ -25,3 +25,35 @@
     ('2019-08-29 16:57:32', '2019-09-06 18:00:15', 1.00, 'external_data', 'tag2', 0, '2'),
     ('2019-08-29 16:57:32', '2019-09-06 18:00:33', 1.00, 'external_data', 'tag', 0, 'who4'),
     ('2019-08-29 16:57:32', '2019-09-06 18:00:33', 0.90, 'external_data', 'tag', 1, 'who4');
+
+
+### Example - A
+
+    SELECT r.who_id, r.amount, rank_value
+    FROM 
+        (SELECT who_id, amount,
+        @prev := @curr, @curr := amount,
+        @rank := IF(@prev = @curr, @rank, @rank +1) as rank_value
+        FROM member_ranking, (SELECT @curr:=null, @pre:=null, @rank:=0) nil
+        WHERE ranking_tag = "tag"
+        ORDER BY amount DESC) r
+        
+
+
+### Example - B
+	SELECT r.who_id, r.amount, rank_value
+	FROM 
+		(SELECT who_id, amount,
+		@prev := @curr, @curr := amount,
+		@last_rank := @last_rank+1,
+		@rank := IF(@prev = @curr, @rank, @last_rank) as rank_value
+		FROM member_ranking, (SELECT @curr:=null, @pre:=null, @last_rank:=0, @rank:=0) nil
+		WHERE ranking_tag = "tag"
+		ORDER BY amount DESC) r
+		
+### Example - C
+	SELECT who_id, amount,
+	@rank := @rank+1 as rank_value
+	FROM member_ranking, (SELECT @rank:=0) nil
+	WHERE ranking_tag = "tag"
+	ORDER BY amount DESC
