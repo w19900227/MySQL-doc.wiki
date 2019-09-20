@@ -38,7 +38,7 @@
         WHERE ranking_tag = "tag"
         ORDER BY amount DESC) r
         
-
+![Example-A](https://github.com/w19900227/MySQL-doc/blob/master/auto-create-ranking-value/Example-A.png)
 
 ### Example - B
 	SELECT r.who_id, r.amount, rank_value
@@ -51,9 +51,12 @@
 		WHERE ranking_tag = "tag"
 		ORDER BY amount DESC) r
 		
+![Example-B](https://github.com/w19900227/MySQL-doc/blob/master/auto-create-ranking-value/Example-B.png)
+
 ### Example - C
 	SELECT who_id, amount,
 	@rank := @rank+1 as rank_value
 	FROM member_ranking, (SELECT @rank:=0) nil
 	WHERE ranking_tag = "tag"
 	ORDER BY amount DESC
+![Example-C](https://github.com/w19900227/MySQL-doc/blob/master/auto-create-ranking-value/Example-C.png)
