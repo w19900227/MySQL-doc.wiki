@@ -31,7 +31,8 @@
 	    (1.60, 'stage-3-who1', 'stage-3'),
 	    (1.50, 'stage-3-who2', 'stage-3');
 
-### Example - A
+
+### Example - A (1)
 	select who, stage, amount,
 	    RANK() OVER (
 	       PARTITION BY stage
@@ -39,9 +40,28 @@
 	       ) order_value_rank
     from demo_ranking;
 
-### Example - B
+
+### Example - A (2)
+	select who, stage, amount,
+	    DENSE_RANK() OVER (
+	       PARTITION BY stage
+	       order by stage asc, amount desc
+	       ) order_value_rank
+	    from demo_ranking;
+
+
+### Example - B (1)
 	select who, stage, amount,
 		RANK() OVER (
 		   order by stage asc, amount desc
 		   ) test_ranking_order
 	from demo_ranking;
+
+
+### Example - B (2)
+	select who, stage, amount,
+       DENSE_RANK() OVER (
+           order by stage asc, amount desc
+           ) test_ranking_order
+       from demo_ranking;
+
