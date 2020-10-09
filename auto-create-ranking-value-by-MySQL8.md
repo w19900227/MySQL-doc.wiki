@@ -5,6 +5,7 @@
 	    `amount` decimal(19,2) DEFAULT NULL,
 	    `who` varchar(512) NOT NULL,
 	    `stage` varchar(512) NOT NULL,
+	    `order_value_rank` varchar(512),
 	    PRIMARY KEY (`id`)
 	) ENGINE=InnoDB AUTO_INCREMENT=1 DEFAULT CHARSET=utf8mb4;
 
@@ -32,23 +33,24 @@
 	    (1.50, 'stage-3-who2', 'stage-3');
 
 
+---
+## Query
+
 ### Example - A (1)
 	select who, stage, amount,
 	    RANK() OVER (
 	       PARTITION BY stage
 	       order by stage asc, amount desc
-	       ) order_value_rank
+	       ) test_ranking_order
     from demo_ranking;
-
 
 ### Example - A (2)
 	select who, stage, amount,
 	    DENSE_RANK() OVER (
 	       PARTITION BY stage
 	       order by stage asc, amount desc
-	       ) order_value_rank
+	       ) test_ranking_order
 	    from demo_ranking;
-
 
 ### Example - B (1)
 	select who, stage, amount,
@@ -57,7 +59,6 @@
 		   ) test_ranking_order
 	from demo_ranking;
 
-
 ### Example - B (2)
 	select who, stage, amount,
        DENSE_RANK() OVER (
@@ -65,3 +66,84 @@
            ) test_ranking_order
        from demo_ranking;
 
+---
+## Query & UPDATE
+
+### Example A (1) - From [Example - A (1)]
+	// Update
+	update demo_ranking,
+	    (select id,
+		    RANK() OVER (
+		       PARTITION BY stage
+		       order by stage asc, amount desc
+		       ) test_ranking_order
+	    from demo_ranking) d
+	set demo_ranking.`order_value_rank`=d.test_ranking_order
+	where demo_ranking.`id`=d.id;
+
+	// Display
+	select who, stage, amount, order_value_rank,
+	    RANK() OVER (
+	       PARTITION BY stage
+	       order by stage asc, amount desc
+	       ) test_ranking_order
+    from demo_ranking;
+
+
+### Example A (2) - From [Example - A (2)]
+	// Update
+	update demo_ranking,
+	    (select id,
+		    DENSE_RANK() OVER (
+		       PARTITION BY stage
+		       order by stage asc, amount desc
+		       ) test_ranking_order
+	    from demo_ranking) d
+	set demo_ranking.`order_value_rank`=d.test_ranking_order
+	where demo_ranking.`id`=d.id;
+
+	// Display
+	select who, stage, amount, order_value_rank,
+	    DENSE_RANK() OVER (
+	       PARTITION BY stage
+	       order by stage asc, amount desc
+	       ) test_ranking_order
+    from demo_ranking;
+
+
+### Example - B (1) - From [Example - B (1)]
+	// Update
+	update demo_ranking,
+	    (select id,
+		    RANK() OVER (
+		        order by stage asc, amount desc
+		   ) test_ranking_order
+	    from demo_ranking) d
+	set demo_ranking.`order_value_rank`=d.test_ranking_order
+	where demo_ranking.`id`=d.id;
+
+	// Display
+	select who, stage, amount, order_value_rank,
+	    RANK() OVER (
+	       order by stage asc, amount desc
+	       ) test_ranking_order
+    from demo_ranking;
+
+
+### Example - B (2) - From [Example - B (2)]
+	// Update
+	update demo_ranking,
+	    (select id,
+		    DENSE_RANK() OVER (
+		        order by stage asc, amount desc
+		   ) test_ranking_order
+	    from demo_ranking) d
+	set demo_ranking.`order_value_rank`=d.test_ranking_order
+	where demo_ranking.`id`=d.id;
+
+	// Display
+	select who, stage, amount, order_value_rank,
+	    DENSE_RANK() OVER (
+	       order by stage asc, amount desc
+	       ) test_ranking_order
+    from demo_ranking;
